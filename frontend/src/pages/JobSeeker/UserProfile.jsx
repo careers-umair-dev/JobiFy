@@ -19,6 +19,14 @@ const UserProfile = () => {
     email: user?.email || "",
     avatar: user?.avatar || "",
     resume: user?.resume || "",
+    headline: user?.headline || "",
+    phone: user?.phone || "",
+    location: user?.location || "",
+    experience: user?.experience || "",
+    education: user?.education || "",
+    portfolioUrl: user?.portfolioUrl || "",
+    userDesc: user?.userDesc || "",
+    userSkills: Array.isArray(user?.userSkills) ? user.userSkills.join(", ") : "",
   });
 
   const [formData, setFormData] = useState({ ...profileData, resumeDraft: "" });
@@ -85,6 +93,9 @@ const UserProfile = () => {
     try {
       const response = await axiosInstance.put(API_PATHS.AUTH.UPDATE_PROFILE, {
         ...formData,
+        userSkills: typeof formData.userSkills === "string"
+          ? formData.userSkills.split(",").map((skill) => skill.trim()).filter(Boolean)
+          : formData.userSkills,
         resume: formData.resumeDraft || formData.resume, // ✅ commit draft if exists
       });
 
@@ -96,6 +107,9 @@ const UserProfile = () => {
         });
         updateUser({
           ...formData,
+          userSkills: typeof formData.userSkills === "string"
+            ? formData.userSkills.split(",").map((skill) => skill.trim()).filter(Boolean)
+            : formData.userSkills,
           resume: formData.resumeDraft || formData.resume,
         });
 
@@ -189,6 +203,14 @@ const UserProfile = () => {
       email: user?.email || "",
       avatar: user?.avatar || "",
       resume: user?.resume || "", // ✅ include resume in reset
+      headline: user?.headline || "",
+      phone: user?.phone || "",
+      location: user?.location || "",
+      experience: user?.experience || "",
+      education: user?.education || "",
+      portfolioUrl: user?.portfolioUrl || "",
+      userDesc: user?.userDesc || "",
+      userSkills: Array.isArray(user?.userSkills) ? user.userSkills.join(", ") : "",
     };
     setProfileData({ ...userData });
     setFormData({ ...userData });
@@ -307,6 +329,58 @@ const UserProfile = () => {
                     disabled
                   />
                 </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {[
+                    ["headline", "Professional headline", "e.g. Frontend Developer"],
+                    ["phone", "Phone number", "+92 300 0000000"],
+                    ["location", "Preferred location", "e.g. Lahore, Pakistan"],
+                    ["portfolioUrl", "Portfolio / LinkedIn URL", "https://"],
+                  ].map(([field, label, placeholder]) => (
+                    <div key={field}>
+                      <label className={`block text-sm font-medium mb-2 ${darkMode ? "text-gray-300" : "text-gray-700"}`}>{label}</label>
+                      <input
+                        type={field === "portfolioUrl" ? "url" : "text"}
+                        value={formData[field] || ""}
+                        onChange={(e) => handleInputChange(field, e.target.value)}
+                        placeholder={placeholder}
+                        className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 text-sm ${darkMode ? "border-gray-700 focus:ring-purple-600 text-gray-200 bg-gray-900" : "border-gray-300 focus:ring-purple-500"}`}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div>
+                  <label className={`block text-sm font-medium mb-2 ${darkMode ? "text-gray-300" : "text-gray-700"}`}>Skills</label>
+                  <input
+                    type="text"
+                    value={formData.userSkills || ""}
+                    onChange={(e) => handleInputChange("userSkills", e.target.value)}
+                    placeholder="React, JavaScript, MongoDB, Communication"
+                    className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 text-sm ${darkMode ? "border-gray-700 focus:ring-purple-600 text-gray-200 bg-gray-900" : "border-gray-300 focus:ring-purple-500"}`}
+                  />
+                  <p className={`mt-1 text-xs ${darkMode ? "text-gray-400" : "text-gray-500"}`}>Separate skills with commas.</p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className={`block text-sm font-medium mb-2 ${darkMode ? "text-gray-300" : "text-gray-700"}`}>Experience summary</label>
+                    <textarea
+                      value={formData.experience || ""}
+                      onChange={(e) => handleInputChange("experience", e.target.value)}
+                      placeholder="Roles, achievements, and years of experience"
+                      rows={5}
+                      className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 text-sm ${darkMode ? "border-gray-700 focus:ring-purple-600 text-gray-200 bg-gray-900" : "border-gray-300 focus:ring-purple-500"}`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block text-sm font-medium mb-2 ${darkMode ? "text-gray-300" : "text-gray-700"}`}>Education</label>
+                    <textarea
+                      value={formData.education || ""}
+                      onChange={(e) => handleInputChange("education", e.target.value)}
+                      placeholder="Degrees, certifications, or courses"
+                      rows={5}
+                      className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 text-sm ${darkMode ? "border-gray-700 focus:ring-purple-600 text-gray-200 bg-gray-900" : "border-gray-300 focus:ring-purple-500"}`}
+                    />
+                  </div>
+                </div>
                 {formData?.resume ? (
                   // ✅ Show after save
                   <div>
@@ -377,6 +451,14 @@ const UserProfile = () => {
                     >
                       Resume Link
                     </label>
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx,application/pdf"
+                      onChange={(e) => handleImageChange(e, "resume")}
+                      className={`mb-3 block w-full text-sm file:mr-4 file:rounded-lg file:border-0 file:px-4 file:py-2 file:font-semibold ${
+                        darkMode ? "text-gray-300 file:bg-purple-700 file:text-white" : "text-gray-700 file:bg-blue-100 file:text-blue-700"
+                      }`}
+                    />
                     <div className="relative w-full">
                       <input
                         type="url"

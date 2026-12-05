@@ -21,6 +21,7 @@ const JobSeekerDashboard = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [jobs, setJobs] = useState([]);
+  const [recommendedJobs, setRecommendedJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -126,6 +127,14 @@ const JobSeekerDashboard = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [jobs]);
+
+  useEffect(() => {
+    if (!user || user.role !== "jobseeker") return;
+    axiosInstance
+      .get(API_PATHS.JOBS.GET_RECOMMENDED_JOBS)
+      .then((response) => setRecommendedJobs(Array.isArray(response.data) ? response.data.slice(0, 3) : []))
+      .catch(() => setRecommendedJobs([]));
+  }, [user]);
 
 
   const handleFilterChange = (key, value) => {
@@ -240,6 +249,11 @@ const JobSeekerDashboard = () => {
 
   const applyToJob = async (jobId) => {
     try {
+      if (!user?.resume) {
+        toast.error("Upload your CV in Profile before applying.");
+        navigate("/profile");
+        return;
+      }
       if (jobId) {
         await axiosInstance.post(API_PATHS.APPLICATIONS.APPLY_TO_JOB(jobId));
         toast.success("Applied to Job Successfully!");
@@ -300,6 +314,37 @@ const JobSeekerDashboard = () => {
               </div>
 
               <div className="flex-1 min-w-0">
+                {recommendedJobs.length > 0 && (
+                  <section className={`mb-8 rounded-2xl border p-4 sm:p-5 ${darkMode ? "border-blue-900/60 bg-blue-950/30" : "border-blue-100 bg-blue-50/70"}`}>
+                    <div className="mb-4 flex items-center justify-between">
+                      <div>
+                        <p className={`text-xs font-semibold uppercase tracking-wider ${darkMode ? "text-blue-300" : "text-blue-600"}`}>AI-style matching</p>
+                        <h2 className={`mt-1 text-lg font-bold ${darkMode ? "text-white" : "text-gray-900"}`}>Recommended for your CV</h2>
+                      </div>
+                      <button type="button" onClick={() => navigate("/profile")} className={`text-sm font-semibold ${darkMode ? "text-blue-300" : "text-blue-700"}`}>
+                        Improve CV
+                      </button>
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-3">
+                      {recommendedJobs.map((job) => (
+                        <button
+                          type="button"
+                          key={job._id}
+                          onClick={() => navigate(`/job/${job._id}`)}
+                          className={`relative rounded-xl border p-4 text-left transition hover:-translate-y-0.5 ${
+                            darkMode ? "border-gray-700 bg-gray-900 hover:border-blue-700" : "border-gray-200 bg-white hover:border-blue-300"
+                          }`}
+                        >
+                          <span className="absolute right-3 top-3 rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-700">
+                            {job.matchScore}% match
+                          </span>
+                          <p className={`pr-20 font-semibold ${darkMode ? "text-white" : "text-gray-900"}`}>{job.title}</p>
+                          <p className={`mt-1 text-sm ${darkMode ? "text-gray-400" : "text-gray-600"}`}>{job.location || "Location flexible"}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6 lg:mb-8 gap-4">
                   <div>
                     <p

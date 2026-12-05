@@ -39,6 +39,11 @@ const navigate = useNavigate();
 
   const applyToJob = async () => {
     try {
+      if (!user?.resume) {
+        toast.error("Upload your CV in Profile before applying.");
+        navigate("/profile");
+        return;
+      }
       if (jobId) {
         await axiosInstance.post(API_PATHS.APPLICATIONS.APPLY_TO_JOB(jobId));
         toast.success("Applied to Job Successfully!");

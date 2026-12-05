@@ -47,6 +47,14 @@ const register = async (req, res) => {
       companyDescription: user.companyDescription || "",
       companyLogo: user.companyLogo || "",
       resume: user.resume || "",
+      headline: user.headline || "",
+      phone: user.phone || "",
+      location: user.location || "",
+      experience: user.experience || "",
+      education: user.education || "",
+      portfolioUrl: user.portfolioUrl || "",
+      userDesc: user.userDesc || "",
+      userSkills: user.userSkills || [],
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
@@ -75,6 +83,14 @@ const login = async (req, res) => {
       companyDescription: user.companyDescription || "",
       companyLogo: user.companyLogo || "",
       resume: user.resume || "",
+      headline: user.headline || "",
+      phone: user.phone || "",
+      location: user.location || "",
+      experience: user.experience || "",
+      education: user.education || "",
+      portfolioUrl: user.portfolioUrl || "",
+      userDesc: user.userDesc || "",
+      userSkills: user.userSkills || [],
     });
   } catch (error) {
     res.status(500).json({ error: error.message });

@@ -6,6 +6,12 @@ exports.applyToJob = async (req, res) => {
     if (req.user.role !== "jobseeker") {
       return res.status(403).json({ message: "Only job seekers can apply" });
     }
+    if (!req.user.resume) {
+      return res.status(400).json({
+        message: "Please upload or add a resume in your profile before applying.",
+        code: "RESUME_REQUIRED",
+      });
+    }
 
     const job = await Job.findById(req.params.jobId);
     if (!job) {
@@ -28,6 +34,7 @@ exports.applyToJob = async (req, res) => {
       job: req.params.jobId,
       applicant: req.user._id,
       resume: req.user.resume,
+      coverLetter: req.body.coverLetter?.trim()?.slice(0, 5000) || "",
     });
 
     res.status(201).json(application);

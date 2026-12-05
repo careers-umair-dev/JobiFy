@@ -9,6 +9,9 @@ if (!cached) {
 }
 
 const connectDB = async () => {
+  if (!process.env.MONGO_URI) {
+    return null;
+  }
   if (cached.conn) return cached.conn;
 
   if (!cached.promise) {

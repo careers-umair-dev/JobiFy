@@ -11,6 +11,12 @@ exports.updateProfile = async (req, res) => {
       companyName,
       companyDescription,
       companyLogo,
+      headline,
+      phone,
+      location,
+      experience,
+      education,
+      portfolioUrl,
     } = req.body;
 
     const user = await User.findById(req.user._id);
@@ -34,8 +40,16 @@ exports.updateProfile = async (req, res) => {
     }
 
     if (req.body.hasOwnProperty("userSkills")) {
-      user.userSkills = userSkills;
+      user.userSkills = Array.isArray(userSkills)
+        ? userSkills.map((skill) => String(skill).trim()).filter(Boolean).slice(0, 50)
+        : [];
     }
+
+    ["headline", "phone", "location", "experience", "education", "portfolioUrl"].forEach((field) => {
+      if (req.body.hasOwnProperty(field)) {
+        user[field] = req.body[field] || "";
+      }
+    });
 
 
     if (user.role === "employer") {
@@ -53,6 +67,12 @@ exports.updateProfile = async (req, res) => {
       role: user.role,
       userDesc: user.userDesc || "",
       userSkills: user.userSkills || [],
+      headline: user.headline || "",
+      phone: user.phone || "",
+      location: user.location || "",
+      experience: user.experience || "",
+      education: user.education || "",
+      portfolioUrl: user.portfolioUrl || "",
       companyName: user.companyName,
       companyDescription: user.companyDescription,
       companyLogo: user.companyLogo,

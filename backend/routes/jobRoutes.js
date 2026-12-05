@@ -8,12 +8,14 @@ const {
   deleteJob,
   toggleCloseJob,
   getJobsEmployer,
+  getRecommendedJobs,
 } = require("../controllers/jobController");
 
 const { protect, optionalProtect } = require("../middlewares/authMiddleware");
 const router = express.Router();
 
 router.route("/").post(protect, createJob).get(optionalProtect, getJobs);
+router.get("/recommended", protect, getRecommendedJobs);
 router.route("/get-jobs-employer").get(protect, getJobsEmployer);
 router
   .route("/:id")

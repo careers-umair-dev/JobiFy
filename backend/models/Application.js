@@ -9,6 +9,7 @@ const applicationSchema = new mongoose.Schema(
       required: true,
     },
     resume: { type: String },
+    coverLetter: { type: String, maxlength: 5000 },
     status: {
       type: String,
       enum: ["Applied", "In Review", "Rejected", "Accepted"],
