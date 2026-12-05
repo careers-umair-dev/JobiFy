@@ -1,10 +1,10 @@
-// export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+// export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 // Production: VITE_API_URL must be set in Vercel (deployed backend URL).
 // Development: falls back to the local backend.
 export const BASE_URL = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.PROD ? "" : "http://localhost:8000")
+  (import.meta.env.PROD ? "" : "http://localhost:5000")
 ).replace(/\/+$/, "");
 
 export const API_PATHS = {

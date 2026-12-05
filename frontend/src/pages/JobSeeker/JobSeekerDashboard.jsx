@@ -345,6 +345,17 @@ const JobSeekerDashboard = () => {
                         "Try adjusting your search criteria or filters."
                       }
                     />
+                    {error && (
+                      <div className="pb-8 text-center">
+                        <button
+                          type="button"
+                          onClick={() => fetchJobs(filters)}
+                          className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                        >
+                          Retry
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <>

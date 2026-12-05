@@ -3,6 +3,7 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const Job = require("../models/Job");
 const User = require("../models/User");
+const crypto = require("crypto");
 
 const demoJobs = [
   {
@@ -151,29 +152,41 @@ const demoJobs = [
   },
 ];
 
-const seedDemoJobs = async () => {
+const ensureDefaultJobs = async ({ createEmployerIfMissing = true } = {}) => {
   const employerEmail = process.env.DEMO_EMPLOYER_EMAIL?.trim();
-  if (!employerEmail) {
-    throw new Error(
-      "Set DEMO_EMPLOYER_EMAIL to the email address of the employer account that should own the demo jobs."
-    );
+  let employer = null;
+
+  if (employerEmail) {
+    const escapedEmail = employerEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    employer = await User.findOne({
+      email: new RegExp(`^${escapedEmail}$`, "i"),
+      role: "employer",
+    }).select("_id");
   }
 
-  await mongoose.connect(process.env.MONGO_URI);
-
-  const escapedEmail = employerEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const employer = await User.findOne({
-    email: new RegExp(`^${escapedEmail}$`, "i"),
-    role: "employer",
-  }).select("_id");
-
   if (!employer) {
-    throw new Error(
-      `No employer account found for DEMO_EMPLOYER_EMAIL (${employerEmail}).`
-    );
+    employer = await User.findOne({ role: "employer" }).select("_id");
+  }
+
+  if (!employer && createEmployerIfMissing) {
+    const fallbackEmail = "demo-employer@jobify.local";
+    employer = await User.findOne({ email: fallbackEmail });
+
+    if (!employer) {
+      employer = await User.create({
+        name: "JobiFy Demo Employer",
+        email: fallbackEmail,
+        password: crypto.randomBytes(24).toString("hex"),
+        role: "employer",
+        companyName: "JobiFy",
+        companyDescription: "Official demo employer for the JobiFy job marketplace.",
+      });
+    }
   }
 
   let added = 0;
+  if (!employer) return { employer: null, added };
+
   for (const job of demoJobs) {
     const exists = await Job.exists({ company: employer._id, title: job.title });
     if (exists) continue;
@@ -182,16 +195,29 @@ const seedDemoJobs = async () => {
     added += 1;
   }
 
-  console.log(`Added ${added} demo jobs for employer ${employerEmail}.`);
+  return { employer, added };
 };
 
-seedDemoJobs()
-  .catch((error) => {
-    console.error("Demo job seeding failed:", error.message);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    if (mongoose.connection.readyState !== 0) {
-      await mongoose.disconnect();
+module.exports = { ensureDefaultJobs, demoJobs };
+
+if (require.main === module) {
+  const seedDemoJobs = async () => {
+    if (!process.env.MONGO_URI) {
+      throw new Error("Set MONGO_URI before running the job seeder.");
     }
-  });
+    await mongoose.connect(process.env.MONGO_URI);
+    const result = await ensureDefaultJobs();
+    console.log(`Added ${result.added} jobs for the employer account.`);
+  };
+
+  seedDemoJobs()
+    .catch((error) => {
+      console.error("Job seeding failed:", error.message);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+      }
+    });
+}
