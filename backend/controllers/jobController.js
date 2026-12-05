@@ -8,20 +8,41 @@ exports.createJob = async (req, res) => {
     if (req.user.role !== "employer") {
       return res.status(403).json({ message: "Only employer can post job." });
     }
-
-    const job = await Job.create({ ...req.body, company: req.user._id });
+    const allowedFields = [
+      "title",
+      "description",
+      "requirements",
+      "location",
+      "category",
+      "type",
+      "salaryMin",
+      "salaryMax",
+    ];
+    const payload = Object.fromEntries(
+      allowedFields.filter((field) => req.body[field] !== undefined).map((field) => [field, req.body[field]])
+    );
+    const job = await Job.create({ ...payload, company: req.user._id });
     res.status(201).json(job);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ message: Object.values(error.errors)[0].message });
+    }
+    res.status(500).json({ message: "Failed to create job" });
   }
 };
 
 exports.getJobs = async (req, res) => {
-  const { keyword, location, category, type, minSalary, maxSalary, userId } =
+  const { keyword, location, category, type, minSalary, maxSalary, sort = "newest", page = 1, limit = 20 } =
     req.query;
   const query = {
     isClosed: false,
-    ...(keyword && { title: { $regex: keyword, $options: "i" } }),
+    ...(keyword && {
+      $or: [
+        { title: { $regex: keyword, $options: "i" } },
+        { description: { $regex: keyword, $options: "i" } },
+        { location: { $regex: keyword, $options: "i" } },
+      ],
+    }),
     ...(location && { location: { $regex: location, $options: "i" } }),
     ...(category && { category }),
     ...(type && { type }),
@@ -41,20 +62,32 @@ exports.getJobs = async (req, res) => {
   }
 
   try {
-    const jobs = await Job.find(query).populate(
-      "company",
-      "name companyName companyLogo"
-    );
+    const safePage = Math.max(1, Number.parseInt(page, 10) || 1);
+    const safeLimit = Math.min(50, Math.max(1, Number.parseInt(limit, 10) || 20));
+    const sortOptions = sort === "salary-high"
+      ? { salaryMax: -1, createdAt: -1 }
+      : sort === "oldest"
+        ? { createdAt: 1 }
+        : { createdAt: -1 };
+
+    const [jobs, total] = await Promise.all([
+      Job.find(query)
+        .populate("company", "name companyName companyLogo")
+        .sort(sortOptions)
+        .skip((safePage - 1) * safeLimit)
+        .limit(safeLimit),
+      Job.countDocuments(query),
+    ]);
 
     let savedJobIds = [];
     let appliedJobStatusMap = {};
 
-    if (userId) {
-      const savedJobs = await SavedJob.find({ jobseeker: userId }).select(
+    if (req.user?.role === "jobseeker") {
+      const savedJobs = await SavedJob.find({ jobseeker: req.user._id }).select(
         "job"
       );
       savedJobIds = savedJobs.map((job) => String(job.job));
-      const applications = await Application.find({ applicant: userId }).select(
+      const applications = await Application.find({ applicant: req.user._id }).select(
         "job status"
       );
       applications.forEach((application) => {
@@ -70,7 +103,15 @@ exports.getJobs = async (req, res) => {
         applicationStatus: appliedJobStatusMap[jobIdStr] || null,
       };
     });
-    res.json(jobsWithExtras);
+    res.json({
+      jobs: jobsWithExtras,
+      pagination: {
+        page: safePage,
+        limit: safeLimit,
+        total,
+        totalPages: Math.ceil(total / safeLimit),
+      },
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -106,8 +147,6 @@ exports.getJobsEmployer = async (req, res) => {
 
 exports.getJobById = async (req, res) => {
   try {
-    const { userId } = req.query;
-
     const job = await Job.findById(req.params.id).populate(
       "company",
       "name companyName companyLogo"
@@ -119,10 +158,10 @@ exports.getJobById = async (req, res) => {
 
     let applicationStatus = null;
 
-    if (userId) {
+    if (req.user?.role === "jobseeker") {
       const application = await Application.findOne({
         job: job._id,
-        applicant: userId,
+        applicant: req.user._id,
       }).select("status");
 
       if (application) {
@@ -150,7 +189,20 @@ exports.updateJob = async (req, res) => {
         .json({ message: "Not authorized to update this job." });
     }
 
-    Object.assign(job, req.body);
+    const allowedFields = [
+      "title",
+      "description",
+      "requirements",
+      "location",
+      "category",
+      "type",
+      "salaryMin",
+      "salaryMax",
+      "isClosed",
+    ];
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) job[field] = req.body[field];
+    });
     const updated = await job.save();
     res.json(updated);
   } catch (error) {
@@ -170,7 +222,11 @@ exports.deleteJob = async (req, res) => {
         .json({ message: "Not authorized to delete this job." });
     }
 
-    await job.deleteOne();
+    await Promise.all([
+      Application.deleteMany({ job: job._id }),
+      SavedJob.deleteMany({ job: job._id }),
+      job.deleteOne(),
+    ]);
     res.json({ message: "Job deleted successfully" });
   } catch (error) {
     res.status(500).json({ error: error.message });

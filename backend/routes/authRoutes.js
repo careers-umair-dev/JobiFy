@@ -1,5 +1,12 @@
 const express = require("express");
-const { register, login, getMe } = require("../controllers/authController");
+const {
+  register,
+  login,
+  getMe,
+  sendPasswordOtp,
+  verifyPasswordOtp,
+  resetPassword,
+} = require("../controllers/authController");
 const { protect } = require("../middlewares/authMiddleware");
 const { uploadMiddleware, uploadToCloudinary, uploadBase64ToCloudinary } = require("../middlewares/uploadMiddleware");
 
@@ -7,6 +14,9 @@ const router = express.Router();
 
 router.post("/register", register);
 router.post("/login", login);
+router.post("/send-otp", sendPasswordOtp);
+router.post("/verify-otp", verifyPasswordOtp);
+router.post("/reset-password", resetPassword);
 router.get("/me", protect, getMe);
 
 // Route for file uploads (multipart/form-data)

@@ -9,7 +9,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavigate, useParams } from "react-router-dom";
 import axiosInstance from "../../utils/axiosInstance";
 import { API_PATHS } from "../../utils/apiPaths";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Navbar from "../../components/layout/Navbar";
 import moment from "moment";
 import StatusBadge from "../../components/Utility/StatusBadge";
@@ -17,7 +17,6 @@ import toast from "react-hot-toast";
 import { useTheme } from "../../context/ThemeContext";
 import JobInfo from "../../components/Utility/JobInfo";
 import JobCardHeader from "../../components/Utility/JobCardHeader";
-import { DEMO_JOBS } from "../../utils/demoJobs";
 
 const JobDetails = () => {
   const { darkMode } = useTheme();
@@ -28,16 +27,9 @@ const navigate = useNavigate();
   const [jobDetails, setJobDetails] = useState(null);
 
   const getJobDetailsById = async () => {
-    const demoJob = DEMO_JOBS.find((job) => job._id === jobId);
-    if (demoJob) {
-      setJobDetails(demoJob);
-      return;
-    }
-
     try {
       const response = await axiosInstance.get(
-        API_PATHS.JOBS.GET_JOB_BY_ID(jobId),
-        { params: { userId: user?._id || null } }
+        API_PATHS.JOBS.GET_JOB_BY_ID(jobId)
       );
       setJobDetails(response.data);
     } catch (error) {

@@ -14,7 +14,6 @@ import { useTheme } from "../../context/ThemeContext";
 import NoResults from "../../components/Utility/NoResults";
 import ViewMode from "../../components/Utility/ViewMode";
 import Pagination from "../../components/Utility/Pagination";
-import { getDemoJobs } from "../../utils/demoJobs";
 
 const JobSeekerDashboard = () => {
   const { user } = useAuth();
@@ -68,8 +67,6 @@ const JobSeekerDashboard = () => {
       if (filterParams.type) params.append("type", filterParams.type);
       if (filterParams.category)
         params.append("category", filterParams.category);
-      if (user) params.append("userId", user?._id);
-
       const response = await axiosInstance.get(
         `${API_PATHS.JOBS.GET_ALL_JOBS}?${params.toString()}`
       );
@@ -78,11 +75,7 @@ const JobSeekerDashboard = () => {
         ? response.data
         : response.data.jobs || [];
 
-      setJobs(
-        jobsData.length > 0
-          ? jobsData
-          : getDemoJobs(filterParams)
-      );
+      setJobs(jobsData);
     } catch (error) {
       console.error("Error fetching jobs:", error);
       setError("Failed to fetch jobs. Please, try again later.");
@@ -314,12 +307,10 @@ const JobSeekerDashboard = () => {
                         darkMode ? "text-gray-300" : "text-gray-600"
                       } text-sm lg:text-base`}
                     >
-                      {jobs.some((job) => job.isDemo) ? "Sample jobs:" : "Showing"}{" "}
+                      Showing{" "}
                       <span className="font-bold textgray-900">
                         {jobs.length}
                       </span>{" "}
-                      {jobs.some((job) => job.isDemo) &&
-                        " (demo listings; applying and saving are disabled)"}
                     </p>
                   </div>
 

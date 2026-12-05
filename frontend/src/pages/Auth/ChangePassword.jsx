@@ -1,12 +1,15 @@
 import { useState } from "react";
-import axios from "axios";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATHS } from "../../utils/apiPaths";
+import { useNavigate } from "react-router-dom";
 
-const ChangePassword = ({ email }) => {
+const ChangePassword = ({ resetToken }) => {
   const { darkMode } = useTheme();
+  const navigate = useNavigate();
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -32,8 +35,8 @@ const ChangePassword = ({ email }) => {
     let hasError = false;
     const errors = { password: "", confirm: "" };
 
-    if (password.length < 6) {
-      errors.password = "Password must be at least 6 characters";
+    if (password.length < 8) {
+      errors.password = "Password must be at least 8 characters";
       hasError = true;
     }
 
@@ -47,18 +50,16 @@ const ChangePassword = ({ email }) => {
       return;
     }
 
-    // TEMP: Simulate success (for UI testing)
-    toast.success("Password changed successfully!");
-
-    // Uncomment for actual API call
-    /*
     try {
-      await axios.post("/api/auth/change-password", { email, password });
+      await axiosInstance.post(API_PATHS.AUTH.RESET_PASSWORD, {
+        resetToken,
+        password,
+      });
       toast.success("Password changed successfully!");
-    } catch (err) {
-      toast.error("Failed to change password");
+      setTimeout(() => navigate("/login"), 800);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to change password");
     }
-    */
   };
 
   return (

@@ -12,4 +12,6 @@ const savedJobSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+savedJobSchema.index({ job: 1, jobseeker: 1 }, { unique: true });
+
 module.exports = mongoose.model("SavedJob", savedJobSchema);

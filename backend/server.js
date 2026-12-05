@@ -77,6 +77,10 @@ app.use("/api/applications", applicationRoutes);
 app.use("/api/saved-jobs", savedJobsRoutes);
 app.use("/api/analytics", analyticsRoutes);
 
+app.use((req, res) => {
+  res.status(404).json({ message: "API route not found" });
+});
+
 // Local development: start the HTTP server.
 // On Vercel the app is exported below and Vercel handles the server itself.
 if (require.main === module) {

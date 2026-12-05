@@ -54,7 +54,7 @@ const Footer = () => {
                   darkMode ? "text-gray-300" : "text-gray-600"
                 }`}
               >
-                © {new Date().getFullYear()} Krishnakumar. All rights reserved.
+                © {new Date().getFullYear()} Umair. All rights reserved.
               </p>
               <p
                 className={`text-xs ${
@@ -68,7 +68,7 @@ const Footer = () => {
                   darkMode ? "text-gray-300" : "text-gray-500"
                 }`}
               >
-                Made with ❤️ by Krishnakumar
+                Made with ❤️ by Umair
               </p>
             </div>
           </div>

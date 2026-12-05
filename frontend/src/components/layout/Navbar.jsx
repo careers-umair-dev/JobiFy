@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Briefcase, Bookmark } from "lucide-react";
+import { Briefcase, Bookmark, ClipboardList } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import ProfileDropdown from "./ProfileDropdown";
@@ -13,7 +13,7 @@ const Navbar = () => {
 
   // Close dropdowns when clicking outside
   useEffect(() => {
-    const handleClickOutside = (e) => {
+    const handleClickOutside = () => {
       if (profileDropdownOpen) {
         setProfileDropdownOpen(false);
       }
@@ -56,20 +56,26 @@ const Navbar = () => {
 
           <div className="flex items-center space-x-3">
             {user && (
-              <button
-                className={`p-2 rounded-xl ${
-                  darkMode ? "hover:bg-gray-600" : "hover:bg-gray-100"
-                } transition-colors duration-300 relative`}
-                onClick={() => navigate("/saved-jobs")}
-              >
-                <Bookmark
-                  className={`h-5 w-5 ${
-                    darkMode
-                      ? "text-gray-300 hover:text-gray-100"
-                      : "text-gray-600 hover:text-gray-800"
-                  }`}
-                />
-              </button>
+              <>
+                {user.role === "jobseeker" && (
+                  <>
+                    <button
+                      aria-label="Saved jobs"
+                      className={`p-2 rounded-xl ${darkMode ? "hover:bg-gray-600" : "hover:bg-gray-100"} transition-colors duration-300`}
+                      onClick={() => navigate("/saved-jobs")}
+                    >
+                      <Bookmark className={`h-5 w-5 ${darkMode ? "text-gray-300" : "text-gray-600"}`} />
+                    </button>
+                    <button
+                      aria-label="My applications"
+                      className={`p-2 rounded-xl ${darkMode ? "hover:bg-gray-600" : "hover:bg-gray-100"} transition-colors duration-300`}
+                      onClick={() => navigate("/my-applications")}
+                    >
+                      <ClipboardList className={`h-5 w-5 ${darkMode ? "text-gray-300" : "text-gray-600"}`} />
+                    </button>
+                  </>
+                )}
+              </>
             )}
 
             {isAuthenticated ? (

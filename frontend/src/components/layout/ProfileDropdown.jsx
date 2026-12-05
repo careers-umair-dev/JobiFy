@@ -127,6 +127,16 @@ const ProfileDropdown = ({
           >
             View Profile
           </a>
+          {userRole === "jobseeker" && (
+            <a
+              className={`block px-4 py-2 text-sm ${
+                darkMode ? "text-gray-400 hover:bg-gray-800" : "text-gray-700 hover:bg-gray-50"
+              } transition-colors cursor-pointer`}
+              onClick={() => navigate("/my-applications")}
+            >
+              My Applications
+            </a>
+          )}
           <div
             className={`border-t ${
               darkMode ? "border-gray-700" : "border-gray-100"

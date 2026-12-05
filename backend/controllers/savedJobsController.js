@@ -52,7 +52,7 @@ exports.getMySavedJobs = async (req, res) => {
         select: "name companyName companyLogo",
       },
     });
-    res.json(savedJobs);
+    res.json(savedJobs.filter((savedJob) => savedJob.job));
   } catch (error) {
     res
       .status(500)

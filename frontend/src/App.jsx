@@ -15,6 +15,7 @@ import JobSeekerDashboard from "./pages/JobSeeker/JobSeekerDashboard";
 import JobDetails from "./pages/JobSeeker/JobDetails";
 import SavedJobs from "./pages/JobSeeker/SavedJobs";
 import UserProfile from "./pages/JobSeeker/UserProfile";
+import MyApplications from "./pages/JobSeeker/MyApplications";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import ManageJobs from "./pages/Employer/ManageJobs";
@@ -45,8 +46,11 @@ export default function App() {
 
             <Route path="/find-jobs" element={<JobSeekerDashboard />} />
             <Route path="/job/:jobId" element={<JobDetails />} />
-            <Route path="/saved-jobs" element={<SavedJobs />} />
-            <Route path="/profile" element={<UserProfile />} />
+            <Route element={<ProtectedRoute requiredRole="jobseeker" />}>
+              <Route path="/saved-jobs" element={<SavedJobs />} />
+              <Route path="/my-applications" element={<MyApplications />} />
+              <Route path="/profile" element={<UserProfile />} />
+            </Route>
 
             <Route element={<ProtectedRoute requiredRole="employer" />}>
               <Route path="/manage-jobs" element={<ManageJobs />} />

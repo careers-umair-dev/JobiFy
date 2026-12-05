@@ -1,9 +1,10 @@
 import { useState, useRef } from "react";
-import axios from "axios";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 import { AlertCircle, Mail } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import axiosInstance from "../../utils/axiosInstance";
+import { API_PATHS } from "../../utils/apiPaths";
 
 const OtpVerification = ({ onSuccess }) => {
     const { darkMode } = useTheme();
@@ -18,7 +19,7 @@ const OtpVerification = ({ onSuccess }) => {
   const sendOtp = async (e) => {
     e.preventDefault();
     try {
-      await axios.post("/api/auth/send-otp", { email });
+      await axiosInstance.post(API_PATHS.AUTH.SEND_OTP, { email });
       toast.success("OTP sent to your email!");
       setSent(true);
     } catch (err) {
@@ -33,16 +34,16 @@ const OtpVerification = ({ onSuccess }) => {
     // Combine OTP
     const otpValue = otp.join("");
 
-    // TEMP: Always succeed to test Change Password UI
-    toast.success("OTP verified!");
-    onSuccess(email);
-    // try {
-    //   await axios.post("/api/auth/verify-otp", { email, otp: otpValue });
-    //   toast.success("OTP verified!");
-    //   onSuccess(email);
-    // } catch (err) {
-    //   toast.error("Invalid OTP");
-    // }
+    try {
+      const response = await axiosInstance.post(API_PATHS.AUTH.VERIFY_OTP, {
+        email,
+        otp: otpValue,
+      });
+      toast.success("OTP verified!");
+      onSuccess(email, response.data.resetToken);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Invalid or expired OTP");
+    }
   };
 
   // Handle OTP input change

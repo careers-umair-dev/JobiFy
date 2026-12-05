@@ -2,11 +2,11 @@ const mongoose = require("mongoose");
 
 const jobSchema = new mongoose.Schema(
   {
-    title: { type: String, required: true },
-    description: { type: String, required: true },
-    requirements: { type: String, required: true },
-    location: { type: String },
-    category: { type: String },
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    description: { type: String, required: true, trim: true, maxlength: 10000 },
+    requirements: { type: String, required: true, trim: true, maxlength: 10000 },
+    location: { type: String, trim: true, maxlength: 120 },
+    category: { type: String, trim: true, maxlength: 80 },
     type: {
       type: String,
       enum: ["Remote", "Full-Time", "Part-Time", "Internship", "Contract"],

@@ -7,6 +7,14 @@ exports.applyToJob = async (req, res) => {
       return res.status(403).json({ message: "Only job seekers can apply" });
     }
 
+    const job = await Job.findById(req.params.jobId);
+    if (!job) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+    if (job.isClosed) {
+      return res.status(400).json({ message: "This job is no longer accepting applications" });
+    }
+
     const existing = await Application.findOne({
       job: req.params.jobId,
       applicant: req.user._id,
@@ -33,9 +41,16 @@ exports.getMyApplications = async (req, res) => {
     const applications = await Application.find({
       applicant: req.user._id,
     })
-      .populate("job", "title company location type")
+      .populate({
+        path: "job",
+        select: "title company location type",
+        populate: {
+          path: "company",
+          select: "name companyName companyLogo",
+        },
+      })
       .sort({ createdAt: -1 });
-    res.json(applications);
+    res.json(applications.filter((application) => application.job));
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -64,24 +79,21 @@ exports.getApplicantsForJob = async (req, res) => {
 exports.getApplicationById = async (req, res) => {
   try {
     const application = await Application.findById(req.params.id)
-      .populate("job", "title")
+      .populate("job", "title company")
       .populate("applicant", "name email avatar resume");
-    res.json(application);
 
     if (!application) {
-      return res
-        .status(404)
-        .json({ message: "Application not found", id: req.params.id });
+      return res.status(404).json({ message: "Application not found" });
     }
 
-    const isOwner =
-      application.applicant._id.toString() === req.user._id.toString() ||
+    const isApplicant =
+      application.applicant._id.toString() === req.user._id.toString();
+    const isEmployer =
+      application.job.company &&
       application.job.company.toString() === req.user._id.toString();
 
-    if (!isOwner) {
-      return res
-        .status(403)
-        .json({ message: "Not authorized to view this application" });
+    if (!isApplicant && !isEmployer) {
+      return res.status(403).json({ message: "Not authorized to view this application" });
     }
 
     res.json(application);
@@ -93,6 +105,10 @@ exports.getApplicationById = async (req, res) => {
 exports.updateStatus = async (req, res) => {
   try {
     const { status } = req.body;
+    const allowedStatuses = ["Applied", "In Review", "Rejected", "Accepted"];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ message: "Invalid application status" });
+    }
     const application = await Application.findById(req.params.id).populate(
       "job"
     );
